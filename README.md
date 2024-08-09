@@ -4,9 +4,10 @@
 
 ## Comment démarrer le projet ?
 
-- Clôner le projet
+- Cloner le projet sur son ordinateur
+- Se placer sur le dossier
 - `npm install`
-- `node app.js`
+- `node app.js` pour démarrer le serveur
 
 Tu devrais avoir le message suivant sur ton terminal
 
@@ -15,7 +16,7 @@ Tu devrais avoir le message suivant sur ton terminal
 Example app listening on port 8888
 ```
 
-Tu peux alors ouvrir sur un navigateur (ou Postman / HTTPie / Bruno selon le client que tu utilises) les deux URLs suivantes :
+Tu peux alors ouvrir sur un navigateur (ou [Postman](https://www.postman.com/) / [HTTPie](https://httpie.io/) / [Bruno](https://www.usebruno.com/) selon ta préférence) et accéder aux deux URLs suivantes :
 
 - http://localhost:8888/affirmation/en
 - http://localhost:8888/affirmation/fr
