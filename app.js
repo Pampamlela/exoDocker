@@ -1,61 +1,161 @@
 const express = require('express')
 const fetch = require('node-fetch')
+const sequelize = require('./database')
+const Affirmation = require('./models/Affirmation')
 
 const app = express()
 const port = 8888
 
+const seedAffirmations = [
+  'Je me fais confiance',
+  "J'écoute mes intuitions",
+  'Les obstacles sont mes opportunités pour progresser',
+  'Ma santé mentale et physique sont prioritaires',
+  "J'écoute les signaux de mon corps",
+  "J'apprends tous les jours de moi-même",
+  'Je me dirige toujours vers la bonne direction',
+  "J'ai droit au bonheur",
+  'Je suis bienveillant·e envers moi-même',
+  "J'avance un pas après l'autre",
+  "Ma paix intérieure irradie à l'extérieur",
+  'Je célèbre chaque petit pas vers mes objectifs comme une victoire',
+  'Je trouve du bonheur dans les plaisirs simples de la vie',
+  "Je suis ouvert·e à recevoir toutes les formes d'abondance qui m'entourent",
+  "Je mérite d'avoir une vie financière abondante",
+  'Je suis reconnaissant·e pour chaque aspect positif de ma vie',
+  'Les défis me rendent plus fort·e, et je les affronte avec détermination',
+  "Chaque jour, je découvre de nouvelles raisons de m'aimer davantage",
+  'Mon potentiel est immense et je vais atteindre mes aspirations',
+  "Je crée ma réalité avec des pensées optimistes et pleines d'espoir",
+]
+
+async function initDB() {
+  try {
+    await sequelize.sync()
+    const count = await Affirmation.count()
+    if (count === 0) {
+      for (const content of seedAffirmations) {
+        await Affirmation.create({ content })
+      }
+      console.log('Affirmations initialisées dans la base.')
+    }
+    console.log('Base de données prête.')
+  } catch (error) {
+    console.error('Erreur initialisation BDD:', error)
+  }
+}
+
+initDB()
+
 app.get('/affirmation/en', async (req, res) => {
-  const response = await fetch('https://www.affirmations.dev/', {
-    method: 'GET',
-  })
-  const data = await response.json()
-  res.json(data)
+  try {
+    const response = await fetch('https://www.affirmations.dev/')
+    const data = await response.json()
+    res.json(data)
+  } catch (err) {
+    res.status(500).json({ error: 'Impossible de récupérer les affirmations en anglais' })
+  }
+})
+
+app.get('/affirmation/fr', async (req, res) => {
+  try {
+    const affirmations = await Affirmation.findAll()
+    if (!affirmations.length) {
+      return res.status(500).json({ error: 'Aucune affirmation disponible' })
+    }
+    const index = Math.floor(Math.random() * affirmations.length)
+    res.json({ affirmation: affirmations[index].content })
+  } catch (err) {
+    res.status(500).json({ error: 'Erreur lors de la récupération des affirmations' })
+  }
 })
 
 app.get('/', async (req, res) => {
   res.json({
-    success:
-      "Le serveur est bien démarré. Tente d'accéder à la route /affirmation/fr ou /affirmation/en",
+    sucess:
+    "Le serveur est bien démarré. Tente d'accéder à la route /affirmation/fr ou affirmation/en",
   })
-})
-
-app.get('/affirmation/fr', async (req, res) => {
-  // Le contenu de la variable affirmations_fr sera à remplacer par une interaction avec une base de données dans l'étape 2 !
-  const affirmations_fr = [
-    'Je me fais confiance',
-    "J'écoute mes intuitions",
-    'Les obstacles sont mes opportunités pour progresser',
-    'Ma santé mentale et physique sont prioritaires',
-    "J'écoute les signaux de mon corps",
-    "J'apprends tous les jours de moi-même",
-    'Je me dirige toujours vers la bonne direction',
-    "J'ai droit au bonheur",
-    'Je suis bienveillant·e envers moi-même',
-    "J'avance un pas après l'autre",
-    "Ma paix intérieure irradie à l'extérieur",
-    'Je célèbre chaque petit pas vers mes objectifs comme une victoire',
-    'Je trouve du bonheur dans les plaisirs simples de la vie',
-    "Je suis ouvert·e à recevoir toutes les formes d'abondance qui m'entourent",
-    "Je mérite d'avoir une vie financière abondante",
-    'Je suis reconnaissant·e pour chaque aspect positif de ma vie',
-    'Les défis me rendent plus fort·e, et je les affronte avec détermination',
-    "Chaque jour, je découvre de nouvelles raisons de m'aimer davantage",
-    'Mon potentiel est immense et je vais atteindre mes aspirations',
-    "Je crée ma réalité avec des pensées optimistes et pleines d'espoir",
-  ]
-  // Generate a random integer
-  const index = Math.ceil(Math.random() * (affirmations_fr.length - 1))
-  res.json({ affirmation: affirmations_fr[index] })
 })
 
 app.all('*', (req, res) => {
   res
     .status(404)
     .send(
-      '<h1>404! Page not found</h1> <br /> The only routes availables are: <ul><li>/affirmation/fr/</li><li>/affirmation/en/</li></ul>'
+      '<h1>404! Page not found</h1> <br /> The only routes availables are : <ul><li>/affirmation/fr/</li><li>/affirmation/en/</li></ul>'
     )
 })
 
-app.listen(port, () => {
+app.listen(port, '0.0.0.0', () => {
   console.log(`Example app listening on port ${port}`)
 })
+// const sequelize = require('./database')
+// const Affirmation = require('./models/Affirmation')
+
+// sequelize.sync()
+// const express = require('express')
+// const fetch = require('node-fetch')
+
+// const app = express()
+// const port = 8888
+
+// app.get('/affirmation/en', async (req, res) => {
+//   const response = await fetch('https://www.affirmations.dev/', {
+//     method: 'GET',
+//   })
+//   const data = await response.json()
+//   res.json(data)
+// })
+
+// app.get('/', async (req, res) => {
+//   res.json({
+//     success:
+//       "Le serveur est bien démarré. Tente d'accéder à la route /affirmation/fr ou /affirmation/en",
+//   })
+// })
+
+// // app.get('/affirmation/fr', async (req, res) => {
+// //   // Le contenu de la variable affirmations_fr sera à remplacer par une interaction avec une base de données dans l'étape 2 !
+// //   const affirmations_fr = [
+// //     'Je me fais confiance',
+// //     "J'écoute mes intuitions",
+// //     'Les obstacles sont mes opportunités pour progresser',
+// //     'Ma santé mentale et physique sont prioritaires',
+// //     "J'écoute les signaux de mon corps",
+// //     "J'apprends tous les jours de moi-même",
+// //     'Je me dirige toujours vers la bonne direction',
+// //     "J'ai droit au bonheur",
+// //     'Je suis bienveillant·e envers moi-même',
+// //     "J'avance un pas après l'autre",
+// //     "Ma paix intérieure irradie à l'extérieur",
+// //     'Je célèbre chaque petit pas vers mes objectifs comme une victoire',
+// //     'Je trouve du bonheur dans les plaisirs simples de la vie',
+// //     "Je suis ouvert·e à recevoir toutes les formes d'abondance qui m'entourent",
+// //     "Je mérite d'avoir une vie financière abondante",
+// //     'Je suis reconnaissant·e pour chaque aspect positif de ma vie',
+// //     'Les défis me rendent plus fort·e, et je les affronte avec détermination',
+// //     "Chaque jour, je découvre de nouvelles raisons de m'aimer davantage",
+// //     'Mon potentiel est immense et je vais atteindre mes aspirations',
+// //     "Je crée ma réalité avec des pensées optimistes et pleines d'espoir",
+// //   ]
+// //   // Generate a random integer
+// //   const index = Math.ceil(Math.random() * (affirmations_fr.length - 1))
+// //   res.json({ affirmation: affirmations_fr[index] })
+// // })
+
+// app.get('/affirmation/fr', async (req, res) => {
+//   const affirmations = await Affirmation.findAll()
+//   const index = Math.floor(Math.random() * affirmations.length)
+//   res.json({ affirmation: affirmations[index].content })
+// })
+
+// app.all('*', (req, res) => {
+//   res
+//     .status(404)
+//     .send(
+//       '<h1>404! Page not found</h1> <br /> The only routes availables are: <ul><li>/affirmation/fr/</li><li>/affirmation/en/</li></ul>'
+//     )
+// })
+
+// app.listen(port, () => {
+//   console.log(`Example app listening on port ${port}`)
+// })

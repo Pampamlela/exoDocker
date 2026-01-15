@@ -1,0 +1,37 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    container_name: citations_api
+    ports:
+      - "8888:8888"
+    environment:
+      DB_HOST: db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: affirmations
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16
+    container_name: citations_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: affirmations
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
+
+
+# db est le hostname de la base de données
+
+# depends_on garantit l’ordre de démarrage
+
+# les variables d’environnement sont lues par Sequelize
+
+# le volume rend la base persistante
